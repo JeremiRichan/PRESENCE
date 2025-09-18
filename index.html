@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Présence - L1 MIT</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Système de Présence - L1 MIT</h1>
+            <p>Gestion de présence pour les étudiants</p>
+            <!-- Sync Status Indicator -->
+            <div id="sync-status" class="sync-status">
+                <div class="sync-dot"></div>
+                <span id="sync-message">Synchronisé</span>
+            </div>
+        </header>
+
+        <!-- Controls -->
+        <div class="controls-card">
+            <div class="controls-container">
+                <div class="date-group-container">
+                    <div class="input-group">
+                        <label for="attendance-date">Date:</label>
+                        <input type="date" id="attendance-date" class="form-control">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="group-filter">Groupe:</label>
+                        <select id="group-filter" class="form-control">
+                            <option value="all">Tous les groupes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="search-actions-container">
+                    <div class="input-group search-group">
+                        <input type="text" id="search-input" placeholder="Rechercher par nom ou prénom..." class="form-control">
+                        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="download-pdf" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Télécharger PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-container">
+                <div class="stat-item">
+                    <span class="stat-label">Total étudiants:</span>
+                    <span id="total-students" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Présents:</span>
+                    <span id="present-count" class="stat-value present">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Absents:</span>
+                    <span id="absent-count" class="stat-value absent">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Taux de présence:</span>
+                    <span id="presence-rate" class="stat-value">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div id="success-message" class="success-message">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            Présence enregistrée avec succès !
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-message" class="error-message">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span id="error-text">Une erreur est survenue</span>
+        </div>
+
+        <!-- Search Instruction -->
+        <div id="search-instruction" class="search-instruction">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h3>Recherchez un étudiant</h3>
+            <p>Commencez à taper le nom ou prénom d'un étudiant dans la barre de recherche pour afficher les résultats.</p>
+        </div>
+
+        <!-- Students List -->
+        <div id="students-container" class="students-container">
+            <!-- Les cartes d'étudiants seront générées ici par JavaScript -->
+        </div>
+
+        <!-- No Results Message -->
+        <div id="no-results" class="no-results">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <h3>Aucun étudiant trouvé</h3>
+            <p>Essayez de modifier vos critères de recherche.</p>
+        </div>
+    </div>
+
+    <script src="Presence.js"></script>
+</body>
+</html>
