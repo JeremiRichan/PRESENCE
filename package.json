@@ -17,9 +17,9 @@
   "author":"Jeremi",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.18.2",
+    "express": "^4.22.1",
     "cors": "^2.8.5",
-    "body-parser": "^1.20.2",
+    "body-parser": "^1.20.4",
     "uuid": "^9.0.0",
     "pdf-lib": "^1.17.1"
   },
